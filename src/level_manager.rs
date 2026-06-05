@@ -1,5 +1,5 @@
 use crate::board::Board;
-use crate::draw::draw_from_str;
+use crate::draw::try_draw_from_str;
 use crate::object::ObjectTable;
 use std::error::Error;
 use std::fs;
@@ -29,16 +29,18 @@ impl LevelManager {
 
         // Collect all .baba files
         let entries = fs::read_dir(path)?;
-        let mut files: Vec<_> = entries
-            .filter_map(|entry| entry.ok())
-            .filter(|entry| {
-                entry
-                    .path()
-                    .extension()
-                    .map(|ext| ext == "baba")
-                    .unwrap_or(false)
-            })
-            .collect();
+        let mut files = Vec::new();
+        for entry in entries {
+            let entry = entry?;
+            if entry
+                .path()
+                .extension()
+                .map(|ext| ext == "baba")
+                .unwrap_or(false)
+            {
+                files.push(entry);
+            }
+        }
 
         if files.is_empty() {
             return Err(format!("No .baba files found in {maps_dir}").into());
@@ -56,7 +58,10 @@ impl LevelManager {
                 .trim_end_matches(".baba")
                 .to_string();
 
-            match load_level(table, file_path.to_str().unwrap()) {
+            let path_str = file_path
+                .to_str()
+                .ok_or_else(|| format!("Non-UTF-8 file path: {}", file_path.display()))?;
+            match load_level(table, path_str) {
                 Ok(board) => {
                     levels.push((name, board));
                 }
@@ -196,7 +201,7 @@ fn load_level(table: &mut ObjectTable, path: &str) -> Result<Board, Box<dyn Erro
         .collect::<Vec<_>>()
         .join(" ");
 
-    Ok(draw_from_str(table, &processed))
+    Ok(try_draw_from_str(table, &processed)?)
 }
 
 #[cfg(test)]
