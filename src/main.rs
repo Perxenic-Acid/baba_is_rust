@@ -5,6 +5,7 @@ use std::io::{self, Write};
 
 use baba_is_rust::board::{Board, BoardObject, Direction};
 use baba_is_rust::grammar::try_derive_rules;
+use baba_is_rust::level_icons::{apply_level_entry_icons, fresh_board_for_level, level_entry_icons};
 use baba_is_rust::level_manager::LevelManager;
 use baba_is_rust::object::{
     Complement, Noun, ObjectClass, ObjectId, ObjectTable, Predicate, Property, Rule, RuleCondition,
@@ -132,35 +133,40 @@ impl GameState {
     }
 
     fn fresh_board_for_level(&self, index: usize) -> Option<Board> {
-        let mut board = self.level_manager.board_at(index)?.clone();
-        apply_level_entry_icons(
-            &mut board,
-            &self.table,
+        fresh_board_for_level(
             &self.level_manager,
+            &self.table,
             &self.level_entry_icons,
-        );
-        Some(board)
+            index,
+        )
     }
 
     fn load_level_index(&mut self, index: usize) -> bool {
         if !self.level_manager.set_level(index) {
             return false;
         }
-
-        let Some(board) = self.fresh_board_for_level(index) else {
-            return false;
-        };
-
-        self.initial_board = board;
-        self.board = self.initial_board.clone();
-        self.turn = 0;
-        self.won = false;
-        self.infinity_loop = false;
-        true
+        self.reset_to_fresh_board(index)
     }
 
     fn reload_current_level(&mut self) -> bool {
-        let index = self.level_manager.current_index();
+        self.reset_to_fresh_board(self.level_manager.current_index())
+    }
+
+    fn switch_level(&mut self, navigate: fn(&mut LevelManager) -> bool, fail_msg: &str) {
+        self.record_history();
+        if navigate(&mut self.level_manager) {
+            self.reset_to_fresh_board(self.level_manager.current_index());
+            self.message = format!(
+                "Loaded level: {}",
+                self.level_manager.current_name().unwrap_or("unknown")
+            );
+        } else {
+            self.history.pop();
+            self.message = String::from(fail_msg);
+        }
+    }
+
+    fn reset_to_fresh_board(&mut self, index: usize) -> bool {
         let Some(board) = self.fresh_board_for_level(index) else {
             return false;
         };
@@ -344,47 +350,11 @@ impl GameState {
                 false
             }
             UiCommand::NextLevel => {
-                self.record_history();
-                if self.level_manager.next_level() {
-                    if let Some(board) =
-                        self.fresh_board_for_level(self.level_manager.current_index())
-                    {
-                        self.initial_board = board;
-                        self.board = self.initial_board.clone();
-                        self.turn = 0;
-                        self.won = false;
-                        self.infinity_loop = false;
-                        self.message = format!(
-                            "Loaded level: {}",
-                            self.level_manager.current_name().unwrap_or("unknown")
-                        );
-                    }
-                } else {
-                    self.history.pop();
-                    self.message = String::from("No next level.");
-                }
+                self.switch_level(LevelManager::next_level, "No next level.");
                 false
             }
             UiCommand::PrevLevel => {
-                self.record_history();
-                if self.level_manager.prev_level() {
-                    if let Some(board) =
-                        self.fresh_board_for_level(self.level_manager.current_index())
-                    {
-                        self.initial_board = board;
-                        self.board = self.initial_board.clone();
-                        self.turn = 0;
-                        self.won = false;
-                        self.infinity_loop = false;
-                        self.message = format!(
-                            "Loaded level: {}",
-                            self.level_manager.current_name().unwrap_or("unknown")
-                        );
-                    }
-                } else {
-                    self.history.pop();
-                    self.message = String::from("No previous level.");
-                }
+                self.switch_level(LevelManager::prev_level, "No previous level.");
                 false
             }
             UiCommand::ExitToParent => {
@@ -511,69 +481,7 @@ impl GameState {
     }
 }
 
-fn level_entry_icons(level_manager: &LevelManager, table: &ObjectTable) -> Vec<Vec<ObjectId>> {
-    level_manager
-        .level_names()
-        .map(|name| table.id_of(name).into_iter().collect())
-        .collect()
-}
 
-fn replace_level_icon(
-    board: &mut Board,
-    table: &ObjectTable,
-    level_index: usize,
-    level_name: &str,
-    new_icons: &[ObjectId],
-) -> bool {
-    let Some(level_name_id) = table.id_of(level_name) else {
-        return false;
-    };
-
-    for cell in &mut board.cells {
-        let Some(pos) = cell
-            .objects
-            .iter()
-            .position(|object| object.id == level_name_id)
-        else {
-            continue;
-        };
-
-        let source = cell.objects.remove(pos);
-
-        for (icon_index, &id) in new_icons.iter().enumerate() {
-            let object = if icon_index == 0 {
-                let mut object = source.with_id(id);
-                object.level_entry = Some(level_index);
-                object
-            } else {
-                BoardObject::level_entry(id, source.direction, level_index)
-            };
-            cell.objects.push(object);
-        }
-
-        return true;
-    }
-
-    false
-}
-
-fn apply_level_entry_icons(
-    board: &mut Board,
-    table: &ObjectTable,
-    level_manager: &LevelManager,
-    level_entry_icons: &[Vec<ObjectId>],
-) {
-    for index in 0..level_manager.level_count() {
-        let Some(name) = level_manager.name_at(index) else {
-            continue;
-        };
-        let Some(icons) = level_entry_icons.get(index) else {
-            continue;
-        };
-
-        replace_level_icon(board, table, index, name, icons);
-    }
-}
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args = std::env::args().collect::<Vec<_>>();

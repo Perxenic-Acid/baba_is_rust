@@ -333,83 +333,18 @@ impl ObjectTable {
     /// Word -> Property(Word)
     /// ```
     pub fn parse_word_atom(&self, atom: &str) -> Option<Word> {
-        match atom {
-            "Text" => Some(Word::Noun(Noun::Class(ObjectClass::Text))),
-            "All" => Some(Word::Noun(Noun::Class(ObjectClass::All))),
-            "Empty" => Some(Word::Noun(Noun::Class(ObjectClass::Empty))),
-
-            "Is" => Some(Word::Predicate(Predicate::Is)),
-            "Has" => Some(Word::Predicate(Predicate::Has)),
-            "Make" => Some(Word::Predicate(Predicate::Make)),
-
-            "Not" => Some(Word::Modifier(Modifier::Not)),
-            "On" => Some(Word::ConditionPredicate(ConditionPredicate::On)),
-            "Facing" => Some(Word::ConditionPredicate(ConditionPredicate::Facing)),
-            "And" => Some(Word::Connector(Connector::And)),
-
-            "You" => Some(Word::Property(Property::You)),
-            "Win" => Some(Word::Property(Property::Win)),
-            "Push" => Some(Word::Property(Property::Push)),
-            "Stop" => Some(Word::Property(Property::Stop)),
-            "Shift" => Some(Word::Property(Property::Shift)),
-            "Move" => Some(Word::Property(Property::Move)),
-            "Sink" => Some(Word::Property(Property::Sink)),
-            "Defeat" => Some(Word::Property(Property::Defeat)),
-            "Open" => Some(Word::Property(Property::Open)),
-            "Shut" => Some(Word::Property(Property::Shut)),
-            "Swap" => Some(Word::Property(Property::Swap)),
-            "Tele" => Some(Word::Property(Property::Tele)),
-            "Float" => Some(Word::Property(Property::Float)),
-            "Word" => Some(Word::Property(Property::Word)),
-            "Select" => Some(Word::Property(Property::Select)),
-            "Path" => Some(Word::Property(Property::Path)),
-            "Level" => self.id_of("Level").map(|id| Word::Noun(Noun::Object(id))),
-
-            name => self.id_of(name).map(|id| Word::Noun(Noun::Object(id))),
+        if let Some(word) = keyword_to_word(atom) {
+            return Some(word);
         }
+        self.id_of(atom).map(|id| Word::Noun(Noun::Object(id)))
     }
 
     pub fn parse_or_insert_word_atom(&mut self, atom: &str) -> Option<Word> {
-        match atom {
-            "Text" => Some(Word::Noun(Noun::Class(ObjectClass::Text))),
-            "All" => Some(Word::Noun(Noun::Class(ObjectClass::All))),
-            "Empty" => Some(Word::Noun(Noun::Class(ObjectClass::Empty))),
-
-            "Is" => Some(Word::Predicate(Predicate::Is)),
-            "Has" => Some(Word::Predicate(Predicate::Has)),
-            "Make" => Some(Word::Predicate(Predicate::Make)),
-
-            "Not" => Some(Word::Modifier(Modifier::Not)),
-            "On" => Some(Word::ConditionPredicate(ConditionPredicate::On)),
-            "Facing" => Some(Word::ConditionPredicate(ConditionPredicate::Facing)),
-            "And" => Some(Word::Connector(Connector::And)),
-
-            "You" => Some(Word::Property(Property::You)),
-            "Win" => Some(Word::Property(Property::Win)),
-            "Push" => Some(Word::Property(Property::Push)),
-            "Stop" => Some(Word::Property(Property::Stop)),
-            "Shift" => Some(Word::Property(Property::Shift)),
-            "Move" => Some(Word::Property(Property::Move)),
-            "Sink" => Some(Word::Property(Property::Sink)),
-            "Defeat" => Some(Word::Property(Property::Defeat)),
-            "Open" => Some(Word::Property(Property::Open)),
-            "Shut" => Some(Word::Property(Property::Shut)),
-            "Swap" => Some(Word::Property(Property::Swap)),
-            "Tele" => Some(Word::Property(Property::Tele)),
-            "Float" => Some(Word::Property(Property::Float)),
-            "Word" => Some(Word::Property(Property::Word)),
-            "Select" => Some(Word::Property(Property::Select)),
-            "Path" => Some(Word::Property(Property::Path)),
-            "Level" => {
-                let id = self.insert_object_family("Level");
-                Some(Word::Noun(Noun::Object(id)))
-            }
-
-            name => {
-                let id = self.insert_object_family(name);
-                Some(Word::Noun(Noun::Object(id)))
-            }
+        if let Some(word) = keyword_to_word(atom) {
+            return Some(word);
         }
+        let id = self.insert_object_family(atom);
+        Some(Word::Noun(Noun::Object(id)))
     }
 
     pub fn inherent_text_word_or_insert(&mut self, id: ObjectId) -> Option<Word> {
@@ -452,6 +387,46 @@ impl ObjectTable {
     pub fn word_property_word(&self, id: ObjectId) -> Option<Word> {
         let name = self.name(id)?;
         self.parse_word_atom(name)
+    }
+}
+
+/// Resolve a keyword atom to its built-in Word meaning, if any.
+///
+/// This covers classes, predicates, modifiers, connectors, and properties —
+/// everything that does NOT depend on a lookup into ObjectTable.
+fn keyword_to_word(atom: &str) -> Option<Word> {
+    match atom {
+        "Text" => Some(Word::Noun(Noun::Class(ObjectClass::Text))),
+        "All" => Some(Word::Noun(Noun::Class(ObjectClass::All))),
+        "Empty" => Some(Word::Noun(Noun::Class(ObjectClass::Empty))),
+
+        "Is" => Some(Word::Predicate(Predicate::Is)),
+        "Has" => Some(Word::Predicate(Predicate::Has)),
+        "Make" => Some(Word::Predicate(Predicate::Make)),
+
+        "Not" => Some(Word::Modifier(Modifier::Not)),
+        "On" => Some(Word::ConditionPredicate(ConditionPredicate::On)),
+        "Facing" => Some(Word::ConditionPredicate(ConditionPredicate::Facing)),
+        "And" => Some(Word::Connector(Connector::And)),
+
+        "You" => Some(Word::Property(Property::You)),
+        "Win" => Some(Word::Property(Property::Win)),
+        "Push" => Some(Word::Property(Property::Push)),
+        "Stop" => Some(Word::Property(Property::Stop)),
+        "Shift" => Some(Word::Property(Property::Shift)),
+        "Move" => Some(Word::Property(Property::Move)),
+        "Sink" => Some(Word::Property(Property::Sink)),
+        "Defeat" => Some(Word::Property(Property::Defeat)),
+        "Open" => Some(Word::Property(Property::Open)),
+        "Shut" => Some(Word::Property(Property::Shut)),
+        "Swap" => Some(Word::Property(Property::Swap)),
+        "Tele" => Some(Word::Property(Property::Tele)),
+        "Float" => Some(Word::Property(Property::Float)),
+        "Word" => Some(Word::Property(Property::Word)),
+        "Select" => Some(Word::Property(Property::Select)),
+        "Path" => Some(Word::Property(Property::Path)),
+
+        _ => None,
     }
 }
 
