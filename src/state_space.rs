@@ -346,6 +346,13 @@ pub fn export_state_space(
     output_stem: &str,
     max_nodes: usize,
 ) -> Result<StateSpaceFiles, Box<dyn Error>> {
+    if output_stem.contains("..") || output_stem.contains('/') || output_stem.contains('\\') {
+        return Err(format!(
+            "Invalid output_stem (must not contain path separators or '..'): {output_stem}"
+        )
+        .into());
+    }
+
     let mut table = default_object_table();
     let manager = LevelManager::new("./maps", &mut table)?;
     let start_index = manager
