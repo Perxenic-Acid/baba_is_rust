@@ -11,6 +11,7 @@ use serde::{Serialize, ser::SerializeStruct};
 
 use crate::board::{Board, BoardObject, Direction};
 use crate::grammar::derive_rules;
+use crate::level_icons;
 use crate::level_manager::LevelManager;
 use crate::object::{
     Complement, Noun, ObjectClass, ObjectId, ObjectTable, Predicate, Property, Rule, RuleCondition,
@@ -352,8 +353,8 @@ pub fn export_state_space(
         .level_index_by_name(start_level)
         .ok_or_else(|| format!("Level not found: {start_level}"))?;
     let allowed_indices = allowed_level_indices(&manager, allowed_levels)?;
-    let level_entry_icons = level_entry_icons(&manager, &table);
-    let board = fresh_board_for_level(&manager, &table, &level_entry_icons, start_index)
+    let level_entry_icons = level_icons::level_entry_icons(&manager, &table);
+    let board = level_icons::fresh_board_for_level(&manager, &table, &level_entry_icons, start_index)
         .ok_or_else(|| format!("Could not load start level: {start_level}"))?;
     let start_state = ExplorerState {
         level_index: start_index,
@@ -1887,7 +1888,7 @@ fn load_level_index(
     manager: &LevelManager,
     table: &ObjectTable,
 ) -> bool {
-    let Some(board) = fresh_board_for_level(manager, table, &state.level_entry_icons, index) else {
+    let Some(board) = level_icons::fresh_board_for_level(manager, table, &state.level_entry_icons, index) else {
         return false;
     };
 
@@ -1898,81 +1899,7 @@ fn load_level_index(
     true
 }
 
-fn fresh_board_for_level(
-    manager: &LevelManager,
-    table: &ObjectTable,
-    level_entry_icons: &[Vec<ObjectId>],
-    index: usize,
-) -> Option<Board> {
-    let mut board = manager.board_at(index)?.clone();
-    apply_level_entry_icons(&mut board, table, manager, level_entry_icons);
-    Some(board)
-}
 
-fn level_entry_icons(manager: &LevelManager, table: &ObjectTable) -> Vec<Vec<ObjectId>> {
-    manager
-        .level_names()
-        .map(|name| table.id_of(name).into_iter().collect())
-        .collect()
-}
-
-fn apply_level_entry_icons(
-    board: &mut Board,
-    table: &ObjectTable,
-    manager: &LevelManager,
-    level_entry_icons: &[Vec<ObjectId>],
-) {
-    for index in 0..manager.level_count() {
-        let Some(name) = manager.name_at(index) else {
-            continue;
-        };
-        let Some(icons) = level_entry_icons.get(index) else {
-            continue;
-        };
-
-        replace_level_icon(board, table, index, name, icons);
-    }
-}
-
-fn replace_level_icon(
-    board: &mut Board,
-    table: &ObjectTable,
-    level_index: usize,
-    level_name: &str,
-    new_icons: &[ObjectId],
-) -> bool {
-    let Some(level_name_id) = table.id_of(level_name) else {
-        return false;
-    };
-
-    for cell in &mut board.cells {
-        let Some(pos) = cell
-            .objects
-            .iter()
-            .position(|object| object.id == level_name_id)
-        else {
-            continue;
-        };
-
-        let source = cell.objects.remove(pos);
-
-        for (icon_index, &id) in new_icons.iter().enumerate() {
-            let object = if icon_index == 0 {
-                let mut object = source.with_id(id);
-                object.level_entry = Some(level_index);
-                object
-            } else {
-                BoardObject::level_entry(id, source.direction, level_index)
-            };
-            cell.objects.push(object);
-        }
-
-        cell.objects.sort_unstable();
-        return true;
-    }
-
-    false
-}
 
 impl ExplorerState {
     fn level_entry_ids(&self) -> Vec<ObjectId> {

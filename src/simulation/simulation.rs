@@ -141,52 +141,33 @@ pub fn step_branches_with_level_entries(
 }
 
 fn settle_branch(board: &mut Board, table: &mut ObjectTable, results: &mut Vec<TurnResult>) {
-    let after_tele_rules = match try_derive_rules(board, table) {
-        Ok(rules) => rules,
-        Err(_) => {
-            push_unique_result(results, infinite_loop_result(board));
-            return;
-        }
+    let Some(result) = try_settle(board, table) else {
+        push_unique_result(results, infinite_loop_result(board));
+        return;
     };
-    apply_sink(board, table, &after_tele_rules);
+    push_unique_result(results, result);
+}
 
-    let after_sink_rules = match try_derive_rules(board, table) {
-        Ok(rules) => rules,
-        Err(_) => {
-            push_unique_result(results, infinite_loop_result(board));
-            return;
-        }
-    };
-    apply_defeat(board, table, &after_sink_rules);
+/// Run the post-tele settlement phases (sink, defeat, open/shut, make) and
+/// determine the final turn result. Returns `None` if any rule derivation
+/// enters an infinite loop.
+fn try_settle(board: &mut Board, table: &mut ObjectTable) -> Option<TurnResult> {
+    let rules = try_derive_rules(board, table).ok()?;
+    apply_sink(board, table, &rules);
 
-    let after_defeat_rules = match try_derive_rules(board, table) {
-        Ok(rules) => rules,
-        Err(_) => {
-            push_unique_result(results, infinite_loop_result(board));
-            return;
-        }
-    };
-    apply_open_shut(board, table, &after_defeat_rules);
+    let rules = try_derive_rules(board, table).ok()?;
+    apply_defeat(board, table, &rules);
 
-    let after_open_shut_rules = match try_derive_rules(board, table) {
-        Ok(rules) => rules,
-        Err(_) => {
-            push_unique_result(results, infinite_loop_result(board));
-            return;
-        }
-    };
-    apply_make(board, table, &after_open_shut_rules);
+    let rules = try_derive_rules(board, table).ok()?;
+    apply_open_shut(board, table, &rules);
 
-    let after_settlement_rules = match try_derive_rules(board, table) {
-        Ok(rules) => rules,
-        Err(_) => {
-            push_unique_result(results, infinite_loop_result(board));
-            return;
-        }
-    };
+    let rules = try_derive_rules(board, table).ok()?;
+    apply_make(board, table, &rules);
 
-    let result = if level_is_win(table, &after_settlement_rules)
-        || has_you_win_overlap(board, table, &after_settlement_rules)
+    let rules = try_derive_rules(board, table).ok()?;
+
+    let result = if level_is_win(table, &rules)
+        || has_you_win_overlap(board, table, &rules)
     {
         TurnResult {
             board: board.clone(),
@@ -194,9 +175,9 @@ fn settle_branch(board: &mut Board, table: &mut ObjectTable, results: &mut Vec<T
             win_phase: Some(SettlementPhase::AfterMove),
         }
     } else {
-        let status = if has_property_object(board, table, &after_settlement_rules, Property::You) {
+        let status = if has_property_object(board, table, &rules, Property::You) {
             TurnStatus::Continue
-        } else if has_property_object(board, table, &after_settlement_rules, Property::Select) {
+        } else if has_property_object(board, table, &rules, Property::Select) {
             TurnStatus::Continue
         } else {
             TurnStatus::LostNoYou
@@ -209,7 +190,7 @@ fn settle_branch(board: &mut Board, table: &mut ObjectTable, results: &mut Vec<T
         }
     };
 
-    push_unique_result(results, result);
+    Some(result)
 }
 
 fn infinite_loop_result(board: &Board) -> TurnResult {
@@ -949,94 +930,72 @@ mod tests {
     use super::*;
     use crate::object::default_object_table;
 
+    /// Place a three-word rule sentence (e.g. "Baba Is You") as text objects
+    /// at columns 0–2 on the given row.
+    fn add_rule(board: &mut Board, table: &ObjectTable, y: usize, subject: &str, verb: &str, complement: &str) {
+        board.add(0, y, table.id_of(&format!("text_{subject}")).unwrap());
+        board.add(1, y, table.id_of(&format!("text_{verb}")).unwrap());
+        board.add(2, y, table.id_of(&format!("text_{complement}")).unwrap());
+    }
+
     fn add_baba_is_you(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Baba").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_You").unwrap());
+        add_rule(board, table, y, "Baba", "Is", "You");
     }
 
     fn add_baba_is_float(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Baba").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Float").unwrap());
+        add_rule(board, table, y, "Baba", "Is", "Float");
     }
 
     fn add_flag_is_win(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Flag").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Win").unwrap());
+        add_rule(board, table, y, "Flag", "Is", "Win");
     }
 
     fn add_flag_is_float(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Flag").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Float").unwrap());
+        add_rule(board, table, y, "Flag", "Is", "Float");
     }
 
     fn add_wall_is_stop(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Wall").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Stop").unwrap());
+        add_rule(board, table, y, "Wall", "Is", "Stop");
     }
 
     fn add_belt_is_shift(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Belt").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Shift").unwrap());
+        add_rule(board, table, y, "Belt", "Is", "Shift");
     }
 
     fn add_baba_is_move(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Baba").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Move").unwrap());
+        add_rule(board, table, y, "Baba", "Is", "Move");
     }
 
     fn add_water_is_sink(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Water").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Sink").unwrap());
+        add_rule(board, table, y, "Water", "Is", "Sink");
     }
 
     fn add_skull_is_defeat(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Skull").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Defeat").unwrap());
+        add_rule(board, table, y, "Skull", "Is", "Defeat");
     }
 
     fn add_rock_is_swap(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Rock").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Swap").unwrap());
+        add_rule(board, table, y, "Rock", "Is", "Swap");
     }
 
     fn add_box_is_tele(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Box").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Tele").unwrap());
+        add_rule(board, table, y, "Box", "Is", "Tele");
     }
 
     fn add_baba_is_open(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Baba").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Open").unwrap());
+        add_rule(board, table, y, "Baba", "Is", "Open");
     }
 
     fn add_door_is_shut(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Door").unwrap());
-        board.add(1, y, table.id_of("text_Is").unwrap());
-        board.add(2, y, table.id_of("text_Shut").unwrap());
+        add_rule(board, table, y, "Door", "Is", "Shut");
     }
 
     fn add_baba_has_flag(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Baba").unwrap());
-        board.add(1, y, table.id_of("text_Has").unwrap());
-        board.add(2, y, table.id_of("text_Flag").unwrap());
+        add_rule(board, table, y, "Baba", "Has", "Flag");
     }
 
     fn add_baba_make_flag(board: &mut Board, table: &ObjectTable, y: usize) {
-        board.add(0, y, table.id_of("text_Baba").unwrap());
-        board.add(1, y, table.id_of("text_Make").unwrap());
-        board.add(2, y, table.id_of("text_Flag").unwrap());
+        add_rule(board, table, y, "Baba", "Make", "Flag");
     }
 
     #[test]
