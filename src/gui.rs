@@ -23,8 +23,13 @@ use super::{GameState, UiCommand};
 
 const BOARD_FRACTION: f32 = 0.8;
 const BASE_CELL_SIZE: f32 = 88.0;
-const SPRITES_DIR: &str =
-    "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Baba Is You\\Data\\Sprites";
+fn sprites_dir() -> String {
+    std::env::var("BABA_SPRITES_DIR").unwrap_or_else(|_| {
+        String::from(
+            "C:\\Program Files (x86)\\Steam\\steamapps\\common\\Baba Is You\\Data\\Sprites",
+        )
+    })
+}
 
 pub fn run_gui() -> eframe::Result {
     let mut game = GameState::new().expect("Failed to initialize game");
@@ -50,7 +55,7 @@ pub fn run_gui() -> eframe::Result {
                 game,
                 menu_open: false,
                 move_animation: None,
-                sprites: SpriteCache::new(SPRITES_DIR),
+                sprites: SpriteCache::new(&sprites_dir()),
             }))
         }),
     )
@@ -80,15 +85,22 @@ fn configure_fonts(ctx: &egui::Context) {
 }
 
 fn preferred_font_bytes() -> Option<Vec<u8>> {
+    if let Ok(custom) = std::env::var("BABA_FONT_PATH") {
+        return fs::read(custom).ok();
+    }
+
+    let fonts_dir =
+        std::env::var("BABA_FONTS_DIR").unwrap_or_else(|_| String::from("C:\\Windows\\Fonts"));
+
     [
-        "C:\\Windows\\Fonts\\JetBrainsMonoNerdFontMono-Regular.ttf",
-        "C:\\Windows\\Fonts\\JetBrainsMonoNerdFont-Regular.ttf",
-        "C:\\Windows\\Fonts\\CascadiaMono.ttf",
-        "C:\\Windows\\Fonts\\CascadiaCode.ttf",
-        "C:\\Windows\\Fonts\\consola.ttf",
+        "JetBrainsMonoNerdFontMono-Regular.ttf",
+        "JetBrainsMonoNerdFont-Regular.ttf",
+        "CascadiaMono.ttf",
+        "CascadiaCode.ttf",
+        "consola.ttf",
     ]
     .into_iter()
-    .find_map(|path| fs::read(path).ok())
+    .find_map(|name| fs::read(Path::new(&fonts_dir).join(name)).ok())
 }
 
 struct GuiApp {
