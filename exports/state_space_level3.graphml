@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns">
+  <key id="status" for="node" attr.name="status" attr.type="string" />
+  <key id="operation_sequence" for="node" attr.name="operation_sequence" attr.type="string" />
+  <key id="action" for="edge" attr.name="action" attr.type="string" />
+  <graph id="state_space" edgedefault="directed">
+    <node id="S0">
+      <data key="status">continue</data>
+      <data key="operation_sequence"></data>
+    </node>
+    <node id="S1">
+      <data key="status">continue</data>
+      <data key="operation_sequence">u</data>
+    </node>
+    <node id="S2">
+      <data key="status">continue</data>
+      <data key="operation_sequence">l</data>
+    </node>
+    <node id="S3">
+      <data key="status">continue</data>
+      <data key="operation_sequence">r</data>
+    </node>
+    <node id="S4">
+      <data key="status">continue</data>
+      <data key="operation_sequence">d</data>
+    </node>
+    <node id="S5">
+      <data key="status">continue</data>
+      <data key="operation_sequence">ur</data>
+    </node>
+    <node id="S6">
+      <data key="status">continue</data>
+      <data key="operation_sequence">uu</data>
+    </node>
+    <node id="S7">
+      <data key="status">continue</data>
+      <data key="operation_sequence">ul</data>
+    </node>
+    <node id="S8">
+      <data key="status">continue</data>
+      <data key="operation_sequence">ld</data>
+    </node>
+    <node id="S9">
+      <data key="status">continue</data>
+      <data key="operation_sequence">rr</data>
+    </node>
+    <node id="S10">
+      <data key="status">continue</data>
+      <data key="operation_sequence">rd</data>
+    </node>
+    <node id="S11">
+      <data key="status">continue</data>
+      <data key="operation_sequence">dd</data>
+    </node>
+    <node id="S12">
+      <data key="status">continue</data>
+      <data key="operation_sequence">uru</data>
+    </node>
+    <node id="S13">
+      <data key="status">lost</data>
+      <data key="operation_sequence">urr</data>
+    </node>
+    <node id="S14">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uur</data>
+    </node>
+    <node id="S15">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uuddddde</data>
+    </node>
+    <node id="S16">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uudru</data>
+    </node>
+    <node id="S17">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uuddddrdrrrrrrrrrrrrrrrrrrrrru</data>
+    </node>
+    <node id="S18">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uudddrrrrrrrrrrrrrrrrrrrrrrd</data>
+    </node>
+    <node id="S19">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uudrrrrruulllll</data>
+    </node>
+    <node id="S20">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uuddddrdrrrrrrrrrrrrrrrrrrrru</data>
+    </node>
+    <node id="S21">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uudrrrrruulld</data>
+    </node>
+    <node id="S22">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uuddddrdrrrrrrrrrrrrrrrrrrru</data>
+    </node>
+    <node id="S23">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uudddrrrrrrrrrrrrrrrrrrrrd</data>
+    </node>
+    <node id="S24">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uulur</data>
+    </node>
+    <node id="S25">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uudrrrrruulllld</data>
+    </node>
+    <node id="S26">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uudrrrru</data>
+    </node>
+    <node id="S27">
+      <data key="status">lost</data>
+      <data key="operation_sequence">uudrrru</data>
+    </node>
+    <node id="S28">
+      <data key="status">continue</data>
+      <data key="operation_sequence">uudddrrrrrrrrrrrrrrrrrrrrrd</data>
+    </node>
+    <node id="S29">
+      <data key="status">continue</data>
+      <data key="operation_sequence">uudrru</data>
+    </node>
+    <node id="S30">
+      <data key="status">continue</data>
+      <data key="operation_sequence">uudrrrrruuld</data>
+    </node>
+    <node id="S31">
+      <data key="status">continue</data>
+      <data key="operation_sequence">uudrrrrrul</data>
+    </node>
+    <node id="S32">
+      <data key="status">continue</data>
+      <data key="operation_sequence">uudrrrrruullld</data>
+    </node>
+    <node id="S33">
+      <data key="status">continue</data>
+      <data key="operation_sequence">ulu</data>
+    </node>
+    <node id="S34">
+      <data key="status">continue</data>
+      <data key="operation_sequence">ldd</data>
+    </node>
+    <node id="S35">
+      <data key="status">continue</data>
+      <data key="operation_sequence">rrr</data>
+    </node>
+    <node id="S36">
+      <data key="status">continue</data>
+      <data key="operation_sequence">rrd</data>
+    </node>
+    <node id="S37">
+      <data key="status">continue</data>
+      <data key="operation_sequence">rdd</data>
+    </node>
+    <node id="S38">
+      <data key="status">continue</data>
+      <data key="operation_sequence">ddd</data>
+    </node>
+    <node id="S39">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urudrru</data>
+    </node>
+    <node id="S40">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urur</data>
+    </node>
+    <node id="S41">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urudddrrrrrrrrrrrrrrrrrrrrd</data>
+    </node>
+    <node id="S42">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urudlluurr</data>
+    </node>
+    <node id="S43">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urudddrrrrrrrrrrrrrrrrrrrrrd</data>
+    </node>
+    <node id="S44">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urudllur</data>
+    </node>
+    <node id="S45">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urudddddrrrrrrrrrrrrrrrrrrru</data>
+    </node>
+    <node id="S46">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urul</data>
+    </node>
+    <node id="S47">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urudru</data>
+    </node>
+    <node id="S48">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urudrrru</data>
+    </node>
+    <node id="S49">
+      <data key="status">continue</data>
+      <data key="operation_sequence">urudrrrrul</data>
+    </node>
+    <edge id="E0" source="S0" target="S1">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E1" source="S0" target="S2">
+      <data key="action">l</data>
+    </edge>
+    <edge id="E2" source="S0" target="S3">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E3" source="S0" target="S4">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E4" source="S1" target="S5">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E5" source="S1" target="S6">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E6" source="S1" target="S0">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E7" source="S1" target="S7">
+      <data key="action">l</data>
+    </edge>
+    <edge id="E8" source="S2" target="S7">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E9" source="S2" target="S8">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E10" source="S2" target="S0">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E11" source="S3" target="S0">
+      <data key="action">l</data>
+    </edge>
+    <edge id="E12" source="S3" target="S5">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E13" source="S3" target="S9">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E14" source="S3" target="S10">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E15" source="S4" target="S10">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E16" source="S4" target="S11">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E17" source="S4" target="S0">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E18" source="S4" target="S8">
+      <data key="action">l</data>
+    </edge>
+    <edge id="E19" source="S5" target="S3">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E20" source="S5" target="S12">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E21" source="S5" target="S13">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E22" source="S5" target="S1">
+      <data key="action">l</data>
+    </edge>
+    <edge id="E23" source="S6" target="S14">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E24" source="S6" target="S15">
+      <data key="action">ddddde</data>
+    </edge>
+    <edge id="E25" source="S6" target="S16">
+      <data key="action">dru</data>
+    </edge>
+    <edge id="E26" source="S6" target="S17">
+      <data key="action">ddddrdrrrrrrrrrrrrrrrrrrrrru</data>
+    </edge>
+    <edge id="E27" source="S6" target="S18">
+      <data key="action">dddrrrrrrrrrrrrrrrrrrrrrrd</data>
+    </edge>
+    <edge id="E28" source="S6" target="S19">
+      <data key="action">drrrrruulllll</data>
+    </edge>
+    <edge id="E29" source="S6" target="S20">
+      <data key="action">ddddrdrrrrrrrrrrrrrrrrrrrru</data>
+    </edge>
+    <edge id="E30" source="S6" target="S21">
+      <data key="action">drrrrruulld</data>
+    </edge>
+    <edge id="E31" source="S6" target="S22">
+      <data key="action">ddddrdrrrrrrrrrrrrrrrrrrru</data>
+    </edge>
+    <edge id="E32" source="S6" target="S23">
+      <data key="action">dddrrrrrrrrrrrrrrrrrrrrd</data>
+    </edge>
+    <edge id="E33" source="S6" target="S24">
+      <data key="action">lur</data>
+    </edge>
+    <edge id="E34" source="S6" target="S25">
+      <data key="action">drrrrruulllld</data>
+    </edge>
+    <edge id="E35" source="S6" target="S26">
+      <data key="action">drrrru</data>
+    </edge>
+    <edge id="E36" source="S6" target="S27">
+      <data key="action">drrru</data>
+    </edge>
+    <edge id="E37" source="S6" target="S28">
+      <data key="action">dddrrrrrrrrrrrrrrrrrrrrrd</data>
+    </edge>
+    <edge id="E38" source="S6" target="S29">
+      <data key="action">drru</data>
+    </edge>
+    <edge id="E39" source="S6" target="S30">
+      <data key="action">drrrrruuld</data>
+    </edge>
+    <edge id="E40" source="S6" target="S31">
+      <data key="action">drrrrrul</data>
+    </edge>
+    <edge id="E41" source="S6" target="S32">
+      <data key="action">drrrrruullld</data>
+    </edge>
+    <edge id="E42" source="S7" target="S33">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E43" source="S7" target="S2">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E44" source="S7" target="S1">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E45" source="S8" target="S34">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E46" source="S8" target="S4">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E47" source="S8" target="S2">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E48" source="S9" target="S35">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E49" source="S9" target="S3">
+      <data key="action">l</data>
+    </edge>
+    <edge id="E50" source="S9" target="S13">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E51" source="S9" target="S36">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E52" source="S10" target="S37">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E53" source="S10" target="S4">
+      <data key="action">l</data>
+    </edge>
+    <edge id="E54" source="S10" target="S3">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E55" source="S10" target="S36">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E56" source="S11" target="S37">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E57" source="S11" target="S34">
+      <data key="action">l</data>
+    </edge>
+    <edge id="E58" source="S11" target="S4">
+      <data key="action">u</data>
+    </edge>
+    <edge id="E59" source="S11" target="S38">
+      <data key="action">d</data>
+    </edge>
+    <edge id="E60" source="S12" target="S39">
+      <data key="action">drru</data>
+    </edge>
+    <edge id="E61" source="S12" target="S40">
+      <data key="action">r</data>
+    </edge>
+    <edge id="E62" source="S12" target="S41">
+      <data key="action">dddrrrrrrrrrrrrrrrrrrrrd</data>
+    </edge>
+    <edge id="E63" source="S12" target="S42">
+      <data key="action">dlluurr</data>
+    </edge>
+    <edge id="E64" source="S12" target="S43">
+      <data key="action">dddrrrrrrrrrrrrrrrrrrrrrd</data>
+    </edge>
+    <edge id="E65" source="S12" target="S44">
+      <data key="action">dllur</data>
+    </edge>
+    <edge id="E66" source="S12" target="S45">
+      <data key="action">dddddrrrrrrrrrrrrrrrrrrru</data>
+    </edge>
+    <edge id="E67" source="S12" target="S46">
+      <data key="action">l</data>
+    </edge>
+    <edge id="E68" source="S12" target="S47">
+      <data key="action">dru</data>
+    </edge>
+    <edge id="E69" source="S12" target="S48">
+      <data key="action">drrru</data>
+    </edge>
+    <edge id="E70" source="S12" target="S49">
+      <data key="action">drrrrul</data>
+    </edge>
+  </graph>
+</graphml>

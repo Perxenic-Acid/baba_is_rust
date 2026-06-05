@@ -1,0 +1,12 @@
+width: 24
+height: 16
+|..|,
+|.|tBaba|tOn|tRock|tIs|tWin|..|,
+|..|,
+|.|Baba|..|,
+|..|,
+|.|.|..|tRock|tIs|tPush|,
+|..|,
+|.|level1-sublevel1|..|,
+..,
+|..|tBaba|tIs|tYou|tAnd|tSelect|,

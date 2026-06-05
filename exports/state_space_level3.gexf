@@ -1,0 +1,775 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gexf xmlns="http://www.gexf.net/1.3" xmlns:viz="http://www.gexf.net/1.3/viz" version="1.3">
+  <meta>
+    <creator>baba_is_rust</creator>
+    <description>State space for level3; truncated=true; equivalence=level context + parent stack + parsed rule multiset + level entry icons + positions of objects that affect movement, pushing, rules, hazards, wins, paths, and level entries; plain You/Select positions are folded by their pure walking reachability region; direction is included only for objects whose current rules make direction semantically relevant, such as Shift; Text is included because Text Is Push is inherent</description>
+  </meta>
+  <graph mode="static" defaultedgetype="directed">
+    <attributes class="node">
+      <attribute id="status" title="status" type="string" />
+      <attribute id="operation_sequence" title="operation_sequence" type="string" />
+    </attributes>
+    <attributes class="edge">
+      <attribute id="action" title="action" type="string" />
+    </attributes>
+    <nodes>
+      <node id="S0" label="S0 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S1" label="S1 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="u" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S2" label="S2 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="l" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S3" label="S3 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="r" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S4" label="S4 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="d" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S5" label="S5 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="ur" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S6" label="S6 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="uu" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S7" label="S7 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="ul" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S8" label="S8 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="ld" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S9" label="S9 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="rr" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S10" label="S10 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="rd" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S11" label="S11 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="dd" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S12" label="S12 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="uru" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S13" label="S13 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="urr" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S14" label="S14 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uur" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S15" label="S15 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uuddddde" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S16" label="S16 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uudru" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S17" label="S17 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uuddddrdrrrrrrrrrrrrrrrrrrrrru" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S18" label="S18 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uudddrrrrrrrrrrrrrrrrrrrrrrd" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S19" label="S19 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uudrrrrruulllll" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S20" label="S20 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uuddddrdrrrrrrrrrrrrrrrrrrrru" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S21" label="S21 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uudrrrrruulld" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S22" label="S22 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uuddddrdrrrrrrrrrrrrrrrrrrru" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S23" label="S23 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uudddrrrrrrrrrrrrrrrrrrrrd" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S24" label="S24 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uulur" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S25" label="S25 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uudrrrrruulllld" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S26" label="S26 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uudrrrru" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S27" label="S27 lost">
+        <attvalues>
+          <attvalue for="status" value="lost" />
+          <attvalue for="operation_sequence" value="uudrrru" />
+        </attvalues>
+        <viz:color r="229" g="83" b="83" />
+        <viz:size value="7" />
+      </node>
+      <node id="S28" label="S28 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="uudddrrrrrrrrrrrrrrrrrrrrrd" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S29" label="S29 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="uudrru" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S30" label="S30 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="uudrrrrruuld" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S31" label="S31 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="uudrrrrrul" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S32" label="S32 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="uudrrrrruullld" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S33" label="S33 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="ulu" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S34" label="S34 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="ldd" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S35" label="S35 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="rrr" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S36" label="S36 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="rrd" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S37" label="S37 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="rdd" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S38" label="S38 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="ddd" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S39" label="S39 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urudrru" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S40" label="S40 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urur" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S41" label="S41 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urudddrrrrrrrrrrrrrrrrrrrrd" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S42" label="S42 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urudlluurr" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S43" label="S43 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urudddrrrrrrrrrrrrrrrrrrrrrd" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S44" label="S44 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urudllur" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S45" label="S45 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urudddddrrrrrrrrrrrrrrrrrrru" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S46" label="S46 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urul" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S47" label="S47 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urudru" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S48" label="S48 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urudrrru" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+      <node id="S49" label="S49 continue">
+        <attvalues>
+          <attvalue for="status" value="continue" />
+          <attvalue for="operation_sequence" value="urudrrrrul" />
+        </attvalues>
+        <viz:color r="217" g="217" b="217" />
+        <viz:size value="4" />
+      </node>
+    </nodes>
+    <edges>
+      <edge id="E0" source="S0" target="S1" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E1" source="S0" target="S2" label="l">
+        <attvalues>
+          <attvalue for="action" value="l" />
+        </attvalues>
+      </edge>
+      <edge id="E2" source="S0" target="S3" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E3" source="S0" target="S4" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E4" source="S1" target="S5" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E5" source="S1" target="S6" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E6" source="S1" target="S0" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E7" source="S1" target="S7" label="l">
+        <attvalues>
+          <attvalue for="action" value="l" />
+        </attvalues>
+      </edge>
+      <edge id="E8" source="S2" target="S7" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E9" source="S2" target="S8" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E10" source="S2" target="S0" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E11" source="S3" target="S0" label="l">
+        <attvalues>
+          <attvalue for="action" value="l" />
+        </attvalues>
+      </edge>
+      <edge id="E12" source="S3" target="S5" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E13" source="S3" target="S9" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E14" source="S3" target="S10" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E15" source="S4" target="S10" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E16" source="S4" target="S11" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E17" source="S4" target="S0" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E18" source="S4" target="S8" label="l">
+        <attvalues>
+          <attvalue for="action" value="l" />
+        </attvalues>
+      </edge>
+      <edge id="E19" source="S5" target="S3" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E20" source="S5" target="S12" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E21" source="S5" target="S13" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E22" source="S5" target="S1" label="l">
+        <attvalues>
+          <attvalue for="action" value="l" />
+        </attvalues>
+      </edge>
+      <edge id="E23" source="S6" target="S14" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E24" source="S6" target="S15" label="ddddde">
+        <attvalues>
+          <attvalue for="action" value="ddddde" />
+        </attvalues>
+      </edge>
+      <edge id="E25" source="S6" target="S16" label="dru">
+        <attvalues>
+          <attvalue for="action" value="dru" />
+        </attvalues>
+      </edge>
+      <edge id="E26" source="S6" target="S17" label="ddddrdrrrrrrrrrrrrrrrrrrrrru">
+        <attvalues>
+          <attvalue for="action" value="ddddrdrrrrrrrrrrrrrrrrrrrrru" />
+        </attvalues>
+      </edge>
+      <edge id="E27" source="S6" target="S18" label="dddrrrrrrrrrrrrrrrrrrrrrrd">
+        <attvalues>
+          <attvalue for="action" value="dddrrrrrrrrrrrrrrrrrrrrrrd" />
+        </attvalues>
+      </edge>
+      <edge id="E28" source="S6" target="S19" label="drrrrruulllll">
+        <attvalues>
+          <attvalue for="action" value="drrrrruulllll" />
+        </attvalues>
+      </edge>
+      <edge id="E29" source="S6" target="S20" label="ddddrdrrrrrrrrrrrrrrrrrrrru">
+        <attvalues>
+          <attvalue for="action" value="ddddrdrrrrrrrrrrrrrrrrrrrru" />
+        </attvalues>
+      </edge>
+      <edge id="E30" source="S6" target="S21" label="drrrrruulld">
+        <attvalues>
+          <attvalue for="action" value="drrrrruulld" />
+        </attvalues>
+      </edge>
+      <edge id="E31" source="S6" target="S22" label="ddddrdrrrrrrrrrrrrrrrrrrru">
+        <attvalues>
+          <attvalue for="action" value="ddddrdrrrrrrrrrrrrrrrrrrru" />
+        </attvalues>
+      </edge>
+      <edge id="E32" source="S6" target="S23" label="dddrrrrrrrrrrrrrrrrrrrrd">
+        <attvalues>
+          <attvalue for="action" value="dddrrrrrrrrrrrrrrrrrrrrd" />
+        </attvalues>
+      </edge>
+      <edge id="E33" source="S6" target="S24" label="lur">
+        <attvalues>
+          <attvalue for="action" value="lur" />
+        </attvalues>
+      </edge>
+      <edge id="E34" source="S6" target="S25" label="drrrrruulllld">
+        <attvalues>
+          <attvalue for="action" value="drrrrruulllld" />
+        </attvalues>
+      </edge>
+      <edge id="E35" source="S6" target="S26" label="drrrru">
+        <attvalues>
+          <attvalue for="action" value="drrrru" />
+        </attvalues>
+      </edge>
+      <edge id="E36" source="S6" target="S27" label="drrru">
+        <attvalues>
+          <attvalue for="action" value="drrru" />
+        </attvalues>
+      </edge>
+      <edge id="E37" source="S6" target="S28" label="dddrrrrrrrrrrrrrrrrrrrrrd">
+        <attvalues>
+          <attvalue for="action" value="dddrrrrrrrrrrrrrrrrrrrrrd" />
+        </attvalues>
+      </edge>
+      <edge id="E38" source="S6" target="S29" label="drru">
+        <attvalues>
+          <attvalue for="action" value="drru" />
+        </attvalues>
+      </edge>
+      <edge id="E39" source="S6" target="S30" label="drrrrruuld">
+        <attvalues>
+          <attvalue for="action" value="drrrrruuld" />
+        </attvalues>
+      </edge>
+      <edge id="E40" source="S6" target="S31" label="drrrrrul">
+        <attvalues>
+          <attvalue for="action" value="drrrrrul" />
+        </attvalues>
+      </edge>
+      <edge id="E41" source="S6" target="S32" label="drrrrruullld">
+        <attvalues>
+          <attvalue for="action" value="drrrrruullld" />
+        </attvalues>
+      </edge>
+      <edge id="E42" source="S7" target="S33" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E43" source="S7" target="S2" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E44" source="S7" target="S1" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E45" source="S8" target="S34" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E46" source="S8" target="S4" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E47" source="S8" target="S2" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E48" source="S9" target="S35" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E49" source="S9" target="S3" label="l">
+        <attvalues>
+          <attvalue for="action" value="l" />
+        </attvalues>
+      </edge>
+      <edge id="E50" source="S9" target="S13" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E51" source="S9" target="S36" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E52" source="S10" target="S37" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E53" source="S10" target="S4" label="l">
+        <attvalues>
+          <attvalue for="action" value="l" />
+        </attvalues>
+      </edge>
+      <edge id="E54" source="S10" target="S3" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E55" source="S10" target="S36" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E56" source="S11" target="S37" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E57" source="S11" target="S34" label="l">
+        <attvalues>
+          <attvalue for="action" value="l" />
+        </attvalues>
+      </edge>
+      <edge id="E58" source="S11" target="S4" label="u">
+        <attvalues>
+          <attvalue for="action" value="u" />
+        </attvalues>
+      </edge>
+      <edge id="E59" source="S11" target="S38" label="d">
+        <attvalues>
+          <attvalue for="action" value="d" />
+        </attvalues>
+      </edge>
+      <edge id="E60" source="S12" target="S39" label="drru">
+        <attvalues>
+          <attvalue for="action" value="drru" />
+        </attvalues>
+      </edge>
+      <edge id="E61" source="S12" target="S40" label="r">
+        <attvalues>
+          <attvalue for="action" value="r" />
+        </attvalues>
+      </edge>
+      <edge id="E62" source="S12" target="S41" label="dddrrrrrrrrrrrrrrrrrrrrd">
+        <attvalues>
+          <attvalue for="action" value="dddrrrrrrrrrrrrrrrrrrrrd" />
+        </attvalues>
+      </edge>
+      <edge id="E63" source="S12" target="S42" label="dlluurr">
+        <attvalues>
+          <attvalue for="action" value="dlluurr" />
+        </attvalues>
+      </edge>
+      <edge id="E64" source="S12" target="S43" label="dddrrrrrrrrrrrrrrrrrrrrrd">
+        <attvalues>
+          <attvalue for="action" value="dddrrrrrrrrrrrrrrrrrrrrrd" />
+        </attvalues>
+      </edge>
+      <edge id="E65" source="S12" target="S44" label="dllur">
+        <attvalues>
+          <attvalue for="action" value="dllur" />
+        </attvalues>
+      </edge>
+      <edge id="E66" source="S12" target="S45" label="dddddrrrrrrrrrrrrrrrrrrru">
+        <attvalues>
+          <attvalue for="action" value="dddddrrrrrrrrrrrrrrrrrrru" />
+        </attvalues>
+      </edge>
+      <edge id="E67" source="S12" target="S46" label="l">
+        <attvalues>
+          <attvalue for="action" value="l" />
+        </attvalues>
+      </edge>
+      <edge id="E68" source="S12" target="S47" label="dru">
+        <attvalues>
+          <attvalue for="action" value="dru" />
+        </attvalues>
+      </edge>
+      <edge id="E69" source="S12" target="S48" label="drrru">
+        <attvalues>
+          <attvalue for="action" value="drrru" />
+        </attvalues>
+      </edge>
+      <edge id="E70" source="S12" target="S49" label="drrrrul">
+        <attvalues>
+          <attvalue for="action" value="drrrrul" />
+        </attvalues>
+      </edge>
+    </edges>
+  </graph>
+</gexf>

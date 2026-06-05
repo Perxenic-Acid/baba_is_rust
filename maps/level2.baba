@@ -1,0 +1,18 @@
+width: 28
+height: 16
+|.*5|Water..|t:Wall Is Not You|Water*2|.*3|,
+|.*4|Water..|.*3|,
+|.*3|Water*7|.*4|Lava*2|.*2|Door|Water..|.*2|,
+|.*3|Water*6|.*3|tHand|.|Lava*2|.*3|Water|.|Water..|.*2|,
+|.*3|Water*5|.|.|Baba|.|tIs|.|Lava*2|.*3|Water|.|Water..|.*2|,
+|.*3|Water*5|.*4|tMove|.|Lava*2|.*5|Water*4|.*3|,
+|.*2|Water*6|.|t:Baba Is You|.*2|Lava*2|.|^Hand|.|Water*2|tLava|Water*3|.*3|,
+|.*2|Water*6|.*6|Lava*2|.*3|Water|tDoor|.|tShut|Water*2|.*3|,
+|.|Water..|.*6|Lava*2|.*3|Water*2|tIs|Water*2|.*4|,
+|.|Water..|Lava*6|Water*5|tDefeat|Water*2|.*4|,
+|.|Water..|Lava*6|Water*5|.|Water*2|.*4|,
+|.|.|Water*3|.*3|Lava|..|Water*2|Lava|Water*2|.*4|,
+|t:Door Has Flag|Water*2|.|tOn|.|Lava|..|Lava|.|.|Water*6|,
+|t:Flag Is Win|.|Water|.*3|Lava|.|.|Wall*2|.|.|t: Wall tIs tPush|.|Lava|.|Water..|,
+|t:Wall Is Wall|.|Water*5|.|.|Wall*2|.*6|Water..|,
+|t:Water Is Stop|.|.|Water*4|..|Water*6|t:Hand Is Open|,
