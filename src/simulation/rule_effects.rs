@@ -613,3 +613,434 @@ fn all_object_ids_for_board(board: &Board, table: &mut ObjectTable) -> Vec<Objec
 fn is_all_object(table: &ObjectTable, id: ObjectId) -> bool {
     !table.is_text_object(id) && table.id_of("Level") != Some(id)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::board::{Board, BoardObject, Direction};
+    use crate::object::{
+        default_object_table, Complement, Noun, ObjectClass, ObjectTable, Predicate, Property,
+        Rules,
+    };
+
+    fn setup_table_and_rules() -> (ObjectTable, ObjectId, ObjectId, ObjectId) {
+        let mut table = default_object_table();
+        let baba = table.id_of("Baba").unwrap();
+        let flag = table.id_of("Flag").unwrap();
+        let wall = table.id_of("Wall").unwrap();
+        (table, baba, flag, wall)
+    }
+
+    // --- apply_transformations ---
+
+    #[test]
+    fn transformation_converts_object_to_another() {
+        let (mut table, baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add(
+            Noun::Object(baba),
+            Predicate::Is,
+            Complement::Noun(Noun::Object(flag)),
+        );
+
+        let mut board = Board::new(3, 1);
+        board.add(1, 0, baba);
+
+        apply_transformations(&mut board, &mut table, &rules);
+
+        let cell = board.get(1, 0).unwrap();
+        assert!(cell.contains(flag));
+        assert!(!cell.contains(baba));
+    }
+
+    #[test]
+    fn transformation_blocked_when_target_is_self() {
+        let (mut table, baba, _, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add(
+            Noun::Object(baba),
+            Predicate::Is,
+            Complement::Noun(Noun::Object(baba)),
+        );
+
+        let mut board = Board::new(3, 1);
+        board.add(1, 0, baba);
+
+        apply_transformations(&mut board, &mut table, &rules);
+
+        let cell = board.get(1, 0).unwrap();
+        assert!(cell.contains(baba));
+        assert_eq!(cell.objects.len(), 1);
+    }
+
+    #[test]
+    fn transformation_empty_is_noun_fills_empty_cells() {
+        let (mut table, _baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add(
+            Noun::Class(ObjectClass::Empty),
+            Predicate::Is,
+            Complement::Noun(Noun::Object(flag)),
+        );
+
+        let mut board = Board::new(2, 1);
+
+        apply_transformations(&mut board, &mut table, &rules);
+
+        assert!(board.get(0, 0).unwrap().contains(flag));
+        assert!(board.get(1, 0).unwrap().contains(flag));
+    }
+
+    #[test]
+    fn transformation_preserves_direction() {
+        let (mut table, baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add(
+            Noun::Object(baba),
+            Predicate::Is,
+            Complement::Noun(Noun::Object(flag)),
+        );
+
+        let mut board = Board::new(2, 1);
+        board.add_with_direction(0, 0, baba, Direction::Up);
+
+        apply_transformations(&mut board, &mut table, &rules);
+
+        let cell = board.get(0, 0).unwrap();
+        assert!(cell.contains(flag));
+        assert_eq!(cell.objects[0].direction, Direction::Up);
+    }
+
+    // --- apply_sink ---
+
+    #[test]
+    fn sink_clears_sink_and_overlapping_objects() {
+        let (mut table, baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(flag, Property::Sink);
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, baba);
+        board.add(0, 0, flag);
+
+        apply_sink(&mut board, &mut table, &rules);
+
+        assert!(board.get(0, 0).unwrap().objects.is_empty());
+    }
+
+    #[test]
+    fn sink_does_nothing_with_single_object() {
+        let (mut table, _, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(flag, Property::Sink);
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, flag);
+
+        apply_sink(&mut board, &mut table, &rules);
+
+        assert!(board.get(0, 0).unwrap().contains(flag));
+    }
+
+    #[test]
+    fn sink_does_not_affect_other_cells() {
+        let (mut table, baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(flag, Property::Sink);
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, baba);
+        board.add(0, 0, flag);
+        board.add(1, 0, baba);
+
+        apply_sink(&mut board, &mut table, &rules);
+
+        assert!(board.get(1, 0).unwrap().contains(baba));
+    }
+
+    // --- apply_defeat ---
+
+    #[test]
+    fn defeat_removes_you_objects_when_defeat_present() {
+        let (mut table, baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(flag, Property::Defeat);
+        rules.add_object_property(baba, Property::You);
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, baba);
+        board.add(0, 0, flag);
+
+        apply_defeat(&mut board, &mut table, &rules);
+
+        let cell = board.get(0, 0).unwrap();
+        assert!(cell.contains(flag));
+        assert!(!cell.contains(baba));
+    }
+
+    #[test]
+    fn defeat_does_nothing_without_you() {
+        let (mut table, baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(flag, Property::Defeat);
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, baba);
+        board.add(0, 0, flag);
+
+        apply_defeat(&mut board, &mut table, &rules);
+
+        let cell = board.get(0, 0).unwrap();
+        assert!(cell.contains(baba));
+        assert!(cell.contains(flag));
+    }
+
+    #[test]
+    fn defeat_does_not_affect_separate_cells() {
+        let (mut table, baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(flag, Property::Defeat);
+        rules.add_object_property(baba, Property::You);
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, flag);
+        board.add(1, 0, baba);
+
+        apply_defeat(&mut board, &mut table, &rules);
+
+        assert!(board.get(1, 0).unwrap().contains(baba));
+    }
+
+    // --- apply_open_shut ---
+
+    #[test]
+    fn open_shut_removes_both_open_and_shut_objects() {
+        let (mut table, baba, flag, wall) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(flag, Property::Open);
+        rules.add_object_property(wall, Property::Shut);
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, flag);
+        board.add(0, 0, wall);
+        board.add(0, 0, baba);
+
+        apply_open_shut(&mut board, &mut table, &rules);
+
+        let cell = board.get(0, 0).unwrap();
+        assert!(!cell.contains(flag));
+        assert!(!cell.contains(wall));
+        assert!(cell.contains(baba));
+    }
+
+    #[test]
+    fn open_without_shut_does_nothing() {
+        let (mut table, _, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(flag, Property::Open);
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, flag);
+
+        apply_open_shut(&mut board, &mut table, &rules);
+
+        assert!(board.get(0, 0).unwrap().contains(flag));
+    }
+
+    // --- apply_make ---
+
+    #[test]
+    fn make_spawns_target_object() {
+        let (mut table, baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add(
+            Noun::Object(baba),
+            Predicate::Make,
+            Complement::Noun(Noun::Object(flag)),
+        );
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, baba);
+
+        apply_make(&mut board, &mut table, &rules);
+
+        let cell = board.get(0, 0).unwrap();
+        assert!(cell.contains(baba));
+        assert!(cell.contains(flag));
+    }
+
+    #[test]
+    fn make_does_not_duplicate_existing() {
+        let (mut table, baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add(
+            Noun::Object(baba),
+            Predicate::Make,
+            Complement::Noun(Noun::Object(flag)),
+        );
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, baba);
+        board.add(0, 0, flag);
+
+        apply_make(&mut board, &mut table, &rules);
+
+        let cell = board.get(0, 0).unwrap();
+        let flag_count = cell.objects.iter().filter(|o| o.id == flag).count();
+        assert_eq!(flag_count, 1);
+    }
+
+    // --- spawn_has_for_destroyed ---
+
+    #[test]
+    fn has_spawns_target_when_object_destroyed() {
+        let (mut table, baba, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add(
+            Noun::Object(baba),
+            Predicate::Has,
+            Complement::Noun(Noun::Object(flag)),
+        );
+
+        let mut board = Board::new(2, 1);
+        let destroyed = BoardObject::new(baba);
+
+        spawn_has_for_destroyed(&mut board, &mut table, &rules, 0, 0, destroyed);
+
+        assert!(board.get(0, 0).unwrap().contains(flag));
+    }
+
+    #[test]
+    fn has_does_nothing_without_rule() {
+        let (mut table, baba, _, _) = setup_table_and_rules();
+        let rules = Rules::new();
+
+        let mut board = Board::new(2, 1);
+        let destroyed = BoardObject::new(baba);
+
+        spawn_has_for_destroyed(&mut board, &mut table, &rules, 0, 0, destroyed);
+
+        assert!(board.get(0, 0).unwrap().objects.is_empty());
+    }
+
+    // --- tele_branches ---
+
+    #[test]
+    fn tele_branches_returns_original_without_tele() {
+        let (table, _, _, _) = setup_table_and_rules();
+        let rules = Rules::new();
+        let board = Board::new(2, 1);
+
+        let branches = tele_branches(&board, &table, &rules);
+
+        assert_eq!(branches.len(), 1);
+        assert_eq!(branches[0], board);
+    }
+
+    #[test]
+    fn tele_needs_at_least_two_sources() {
+        let (table, _, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(flag, Property::Tele);
+
+        let mut board = Board::new(3, 1);
+        board.add(0, 0, flag);
+
+        let branches = tele_branches(&board, &table, &rules);
+
+        assert_eq!(branches.len(), 1);
+    }
+
+    // --- float_layer ---
+
+    #[test]
+    fn float_layer_returns_one_for_floating() {
+        let (table, _, flag, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(flag, Property::Float);
+
+        let board = Board::new(2, 1);
+        let obj = BoardObject::new(flag);
+        assert_eq!(float_layer(&board, &table, &rules, obj, 0, 0), 1);
+    }
+
+    #[test]
+    fn float_layer_returns_zero_for_non_floating() {
+        let (table, baba, _, _) = setup_table_and_rules();
+        let rules = Rules::new();
+
+        let board = Board::new(2, 1);
+        let obj = BoardObject::new(baba);
+        assert_eq!(float_layer(&board, &table, &rules, obj, 0, 0), 0);
+    }
+
+    // --- transformation_is_blocked ---
+
+    #[test]
+    fn transformation_blocked_by_self_identity_rule() {
+        let (table, baba, _, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add(
+            Noun::Object(baba),
+            Predicate::Is,
+            Complement::Noun(Noun::Object(baba)),
+        );
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, baba);
+
+        assert!(transformation_is_blocked(
+            &board, &table, &rules, baba, 0, 0
+        ));
+    }
+
+    #[test]
+    fn transformation_not_blocked_by_property_rule() {
+        let (table, baba, _, _) = setup_table_and_rules();
+        let mut rules = Rules::new();
+        rules.add_object_property(baba, Property::You);
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, baba);
+
+        assert!(!transformation_is_blocked(
+            &board, &table, &rules, baba, 0, 0
+        ));
+    }
+
+    // --- all_object_ids_for_board ---
+
+    #[test]
+    fn all_object_ids_excludes_text_and_level() {
+        let mut table = default_object_table();
+        let baba = table.id_of("Baba").unwrap();
+        let flag = table.id_of("Flag").unwrap();
+        let text_baba = table.id_of("text_Baba").unwrap();
+        let level = table.id_of("Level").unwrap();
+
+        let mut board = Board::new(4, 1);
+        board.add(0, 0, baba);
+        board.add(1, 0, flag);
+        board.add(2, 0, text_baba);
+        board.add(3, 0, level);
+
+        let ids = all_object_ids_for_board(&board, &mut table);
+        assert!(ids.contains(&baba));
+        assert!(ids.contains(&flag));
+        assert!(!ids.contains(&text_baba));
+        assert!(!ids.contains(&level));
+    }
+
+    #[test]
+    fn all_object_ids_deduplicates() {
+        let mut table = default_object_table();
+        let baba = table.id_of("Baba").unwrap();
+
+        let mut board = Board::new(2, 1);
+        board.add(0, 0, baba);
+        board.add(1, 0, baba);
+
+        let ids = all_object_ids_for_board(&board, &mut table);
+        assert_eq!(ids.iter().filter(|&&id| id == baba).count(), 1);
+    }
+}
