@@ -1,8 +1,6 @@
-# Rust 编译产物
 /target/
 Cargo.lock
 
-# IDE 配置（保留 .vscode 推荐配置，但忽略个人设置）
 .vscode/
 
 /exports/
