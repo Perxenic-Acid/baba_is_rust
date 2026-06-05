@@ -1,2 +1,29 @@
-/target
-/exports
+# Rust 编译产物
+/target/
+Cargo.lock
+
+# IDE 配置（保留 .vscode 推荐配置，但忽略个人设置）
+.vscode/* 
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# 编辑器备份文件
+*~
+*.swp
+*.swo
+
+# 文档临时文件（如果 docs 里没有需要忽略的特定文件）
+docs/.DS_Store
+
+# 导出文件（如果你不想提交 exports 文件夹的内容，可以取消下面的注释）
+/exports/
