@@ -1954,12 +1954,17 @@ fn replace_level_icon(
             continue;
         };
 
-        let direction = cell.objects[pos].direction;
-        cell.objects.remove(pos);
+        let source = cell.objects.remove(pos);
 
-        for &id in new_icons {
-            cell.objects
-                .push(BoardObject::level_entry(id, direction, level_index));
+        for (icon_index, &id) in new_icons.iter().enumerate() {
+            let object = if icon_index == 0 {
+                let mut object = source.with_id(id);
+                object.level_entry = Some(level_index);
+                object
+            } else {
+                BoardObject::level_entry(id, source.direction, level_index)
+            };
+            cell.objects.push(object);
         }
 
         cell.objects.sort_unstable();

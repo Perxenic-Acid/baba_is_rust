@@ -3,7 +3,7 @@ height: 9
 |Wall|Wall|Wall|Wall|Wall|Wall|Wall|Wall|Wall|Wall|Wall|Wall|Wall|,
 |Wall|.|.|.|.|.|.|.|.|.|.|.|Wall|,
 |Wall|.|Cursor|Line|level1|Line|level2|Line|level3|Line|float-lab|.|Wall|,
-|Wall|.|.|.|.|.|.|.|.|.|.|.|Wall|,
+|Wall|.|.|level4|level5|.|.|.|.|.|.|.|Wall|,
 |Wall|.|tText|tIs|tPush|.|.|.|.|.|.|.|Wall|,
 |Wall|.|tWall|tIs|tStop|.|.|.|.|.|.|.|Wall|,
 |Wall|.|.|.|.|.|.|.|.|.|.|.|Wall|,

@@ -4,7 +4,7 @@ use std::error::Error;
 use std::io::{self, Write};
 
 use baba_is_rust::board::{Board, BoardObject, Direction};
-use baba_is_rust::grammar::derive_rules;
+use baba_is_rust::grammar::try_derive_rules;
 use baba_is_rust::level_manager::LevelManager;
 use baba_is_rust::object::{
     Complement, Noun, ObjectClass, ObjectId, ObjectTable, Predicate, Property, Rule, RuleCondition,
@@ -35,6 +35,7 @@ struct HistoryState {
     board: Board,
     turn: usize,
     won: bool,
+    infinity_loop: bool,
     parent_stack: Vec<usize>,
     level_entry_icons: Vec<Vec<ObjectId>>,
 }
@@ -47,6 +48,7 @@ struct GameState {
     board: Board,
     turn: usize,
     won: bool,
+    infinity_loop: bool,
     history: Vec<HistoryState>,
     redo: Vec<HistoryState>,
     parent_stack: Vec<usize>,
@@ -61,7 +63,7 @@ impl GameState {
     fn new() -> Result<Self, Box<dyn Error>> {
         let mut table = default_object_table();
         let level_manager = LevelManager::new("./maps", &mut table)?;
-        let initial_board = level_manager
+        let mut initial_board = level_manager
             .current_board()
             .ok_or("No current board found")?
             .clone();
@@ -71,6 +73,12 @@ impl GameState {
             .unwrap_or("unknown")
             .to_string();
         let level_entry_icons = level_entry_icons(&level_manager, &table);
+        apply_level_entry_icons(
+            &mut initial_board,
+            &table,
+            &level_manager,
+            &level_entry_icons,
+        );
 
         Ok(Self {
             table,
@@ -79,6 +87,7 @@ impl GameState {
             initial_board,
             turn: 0,
             won: false,
+            infinity_loop: false,
             history: Vec::new(),
             redo: Vec::new(),
             parent_stack: Vec::new(),
@@ -100,6 +109,7 @@ impl GameState {
             board: self.board.clone(),
             turn: self.turn,
             won: self.won,
+            infinity_loop: self.infinity_loop,
             parent_stack: self.parent_stack.clone(),
             level_entry_icons: self.level_entry_icons.clone(),
         }
@@ -111,6 +121,7 @@ impl GameState {
         self.board = snapshot.board;
         self.turn = snapshot.turn;
         self.won = snapshot.won;
+        self.infinity_loop = snapshot.infinity_loop;
         self.parent_stack = snapshot.parent_stack;
         self.level_entry_icons = snapshot.level_entry_icons;
     }
@@ -144,6 +155,7 @@ impl GameState {
         self.board = self.initial_board.clone();
         self.turn = 0;
         self.won = false;
+        self.infinity_loop = false;
         true
     }
 
@@ -157,11 +169,18 @@ impl GameState {
         self.board = self.initial_board.clone();
         self.turn = 0;
         self.won = false;
+        self.infinity_loop = false;
         true
     }
 
     fn selected_level_index(&mut self) -> Option<usize> {
-        let rules = derive_rules(&self.board, &mut self.table);
+        let rules = match try_derive_rules(&self.board, &mut self.table) {
+            Ok(rules) => rules,
+            Err(_) => {
+                self.enter_infinity_loop();
+                return None;
+            }
+        };
 
         for y in 0..self.board.height {
             for x in 0..self.board.width {
@@ -272,6 +291,16 @@ impl GameState {
     }
 
     fn apply_command(&mut self, command: UiCommand) -> bool {
+        if self.infinity_loop
+            && !matches!(
+                command,
+                UiCommand::Undo | UiCommand::Quit | UiCommand::ToggleMenu
+            )
+        {
+            self.message = String::from("Infinite Loop. Only undo is available.");
+            return false;
+        }
+
         match command {
             UiCommand::ToggleMenu => false,
             UiCommand::Quit => true,
@@ -324,6 +353,7 @@ impl GameState {
                         self.board = self.initial_board.clone();
                         self.turn = 0;
                         self.won = false;
+                        self.infinity_loop = false;
                         self.message = format!(
                             "Loaded level: {}",
                             self.level_manager.current_name().unwrap_or("unknown")
@@ -345,6 +375,7 @@ impl GameState {
                         self.board = self.initial_board.clone();
                         self.turn = 0;
                         self.won = false;
+                        self.infinity_loop = false;
                         self.message = format!(
                             "Loaded level: {}",
                             self.level_manager.current_name().unwrap_or("unknown")
@@ -374,6 +405,7 @@ impl GameState {
                 self.board = result.board;
                 self.turn += 1;
                 self.won = result.status == TurnStatus::Won;
+                self.infinity_loop = result.status == TurnStatus::InfiniteLoop;
 
                 self.message = match result.status {
                     TurnStatus::Continue => format!("Turn {}: {input:?}.", self.turn),
@@ -383,9 +415,12 @@ impl GameState {
                     TurnStatus::LostNoYou => {
                         format!("Turn {}: no You object. You may wait or reset.", self.turn)
                     }
+                    TurnStatus::InfiniteLoop => {
+                        format!("Turn {}: Infinite Loop. Press z to undo.", self.turn)
+                    }
                 };
 
-                if !self.won && self.apply_level_transformation() {
+                if !self.won && !self.infinity_loop && self.apply_level_transformation() {
                     return false;
                 }
 
@@ -421,7 +456,13 @@ impl GameState {
     }
 
     fn level_transform_targets(&mut self) -> Option<Vec<ObjectId>> {
-        let rules = derive_rules(&self.board, &mut self.table);
+        let rules = match try_derive_rules(&self.board, &mut self.table) {
+            Ok(rules) => rules,
+            Err(_) => {
+                self.enter_infinity_loop();
+                return None;
+            }
+        };
         let level = self.table.id_of("Level")?;
         let mut targets = Vec::new();
         let mut transformation_blocked = false;
@@ -462,6 +503,12 @@ impl GameState {
             Some(targets)
         }
     }
+
+    fn enter_infinity_loop(&mut self) {
+        self.infinity_loop = true;
+        self.won = false;
+        self.message = String::from("Infinite Loop. Only undo is available.");
+    }
 }
 
 fn level_entry_icons(level_manager: &LevelManager, table: &ObjectTable) -> Vec<Vec<ObjectId>> {
@@ -491,12 +538,17 @@ fn replace_level_icon(
             continue;
         };
 
-        let direction = cell.objects[pos].direction;
-        cell.objects.remove(pos);
+        let source = cell.objects.remove(pos);
 
-        for &id in new_icons {
-            cell.objects
-                .push(BoardObject::level_entry(id, direction, level_index));
+        for (icon_index, &id) in new_icons.iter().enumerate() {
+            let object = if icon_index == 0 {
+                let mut object = source.with_id(id);
+                object.level_entry = Some(level_index);
+                object
+            } else {
+                BoardObject::level_entry(id, source.direction, level_index)
+            };
+            cell.objects.push(object);
         }
 
         return true;
@@ -740,7 +792,13 @@ fn truncate_cell(label: &str) -> String {
 }
 
 fn print_rules(board: &Board, table: &mut ObjectTable) {
-    let rules = derive_rules(board, table);
+    let rules = match try_derive_rules(board, table) {
+        Ok(rules) => rules,
+        Err(_) => {
+            println!("rules: INFINITE LOOP");
+            return;
+        }
+    };
     let mut active = Vec::new();
 
     for (rule, count) in rules.iter_with_counts() {
@@ -927,6 +985,37 @@ mod tests {
         assert_ne!(game.board, initial);
         assert!(game.load_level_index(index));
         assert_eq!(game.board, initial);
+    }
+
+    #[test]
+    fn infinity_loop_blocks_game_commands_but_allows_undo() {
+        let mut game = GameState::new().unwrap();
+        let initial_board = game.board.clone();
+
+        game.record_history();
+        game.turn = 1;
+        game.infinity_loop = true;
+        assert!(!game.apply_command(UiCommand::Reset));
+        assert!(game.infinity_loop);
+        assert_eq!(game.turn, 1);
+
+        assert!(!game.apply_command(UiCommand::Undo));
+        assert!(!game.infinity_loop);
+        assert_eq!(game.turn, 0);
+        assert_eq!(game.board, initial_board);
+    }
+
+    #[test]
+    fn initial_map_has_tagged_level_entries() {
+        let game = GameState::new().unwrap();
+        let level1 = game.level_manager.level_index_by_name("level1").unwrap();
+        let level1_object = game.table.id_of("level1").unwrap();
+
+        assert!(game.board.cells.iter().any(|cell| {
+            cell.objects
+                .iter()
+                .any(|object| object.id == level1_object && object.level_entry == Some(level1))
+        }));
     }
 
     #[test]

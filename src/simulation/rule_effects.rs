@@ -53,17 +53,18 @@ pub(crate) fn apply_transformations(board: &mut Board, table: &mut ObjectTable, 
                     }
                 }
 
-                transformed.extend(unique_targets.into_iter().filter_map(|target| {
+                for (index, target) in unique_targets.into_iter().enumerate() {
                     let RuleTarget::Object(id) = target else {
-                        return None;
+                        continue;
                     };
 
-                    Some(BoardObject {
-                        id,
-                        direction: object.direction,
-                        level_entry: object.level_entry,
-                    })
-                }));
+                    let replacement = if index == 0 {
+                        object.with_id(id)
+                    } else {
+                        BoardObject::spawned_like(id, object.direction, object.level_entry)
+                    };
+                    transformed.push(replacement);
+                }
             }
 
             board.cells[index].objects = transformed;
@@ -398,15 +399,7 @@ pub(crate) fn apply_make(board: &mut Board, table: &mut ObjectTable, rules: &Rul
                         continue;
                     }
 
-                    board.add_object(
-                        x,
-                        y,
-                        BoardObject {
-                            id: target,
-                            direction: object.direction,
-                            level_entry: None,
-                        },
-                    );
+                    board.add_object(x, y, BoardObject::with_direction(target, object.direction));
                 }
             }
         }
@@ -431,11 +424,7 @@ pub(crate) fn spawn_has_for_destroyed(
         board.add_object(
             x,
             y,
-            BoardObject {
-                id: target,
-                direction: destroyed.direction,
-                level_entry: None,
-            },
+            BoardObject::with_direction(target, destroyed.direction),
         );
     }
 }

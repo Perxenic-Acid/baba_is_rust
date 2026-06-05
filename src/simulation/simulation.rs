@@ -1,5 +1,5 @@
 use crate::board::{Board, BoardObject, Direction};
-use crate::grammar::derive_rules;
+use crate::grammar::try_derive_rules;
 use crate::object::{ObjectId, ObjectTable, Property, Rules};
 
 use super::rule_effects::{
@@ -21,6 +21,7 @@ pub enum TurnStatus {
     Continue,
     Won,
     LostNoYou,
+    InfiniteLoop,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -102,7 +103,10 @@ pub fn step_branches_with_level_entries(
     input: ControlInput,
     level_entry_ids: &[ObjectId],
 ) -> Vec<TurnResult> {
-    let before_rules = derive_rules(board, table);
+    let before_rules = match try_derive_rules(board, table) {
+        Ok(rules) => rules,
+        Err(_) => return vec![infinite_loop_result(board)],
+    };
     if level_is_win(table, &before_rules) {
         return vec![TurnResult {
             board: board.clone(),
@@ -116,10 +120,16 @@ pub fn step_branches_with_level_entries(
     apply_move_movement(&mut next, table, &before_rules);
     apply_shift_movement(&mut next, table, &before_rules);
 
-    let after_move_rules = derive_rules(&next, table);
+    let after_move_rules = match try_derive_rules(&next, table) {
+        Ok(rules) => rules,
+        Err(_) => return vec![infinite_loop_result(&next)],
+    };
     apply_transformations(&mut next, table, &after_move_rules);
 
-    let after_transform_rules = derive_rules(&next, table);
+    let after_transform_rules = match try_derive_rules(&next, table) {
+        Ok(rules) => rules,
+        Err(_) => return vec![infinite_loop_result(&next)],
+    };
     let tele_boards = tele_branches(&next, table, &after_transform_rules);
     let mut results = Vec::new();
 
@@ -131,19 +141,49 @@ pub fn step_branches_with_level_entries(
 }
 
 fn settle_branch(board: &mut Board, table: &mut ObjectTable, results: &mut Vec<TurnResult>) {
-    let after_tele_rules = derive_rules(board, table);
+    let after_tele_rules = match try_derive_rules(board, table) {
+        Ok(rules) => rules,
+        Err(_) => {
+            push_unique_result(results, infinite_loop_result(board));
+            return;
+        }
+    };
     apply_sink(board, table, &after_tele_rules);
 
-    let after_sink_rules = derive_rules(board, table);
+    let after_sink_rules = match try_derive_rules(board, table) {
+        Ok(rules) => rules,
+        Err(_) => {
+            push_unique_result(results, infinite_loop_result(board));
+            return;
+        }
+    };
     apply_defeat(board, table, &after_sink_rules);
 
-    let after_defeat_rules = derive_rules(board, table);
+    let after_defeat_rules = match try_derive_rules(board, table) {
+        Ok(rules) => rules,
+        Err(_) => {
+            push_unique_result(results, infinite_loop_result(board));
+            return;
+        }
+    };
     apply_open_shut(board, table, &after_defeat_rules);
 
-    let after_open_shut_rules = derive_rules(board, table);
+    let after_open_shut_rules = match try_derive_rules(board, table) {
+        Ok(rules) => rules,
+        Err(_) => {
+            push_unique_result(results, infinite_loop_result(board));
+            return;
+        }
+    };
     apply_make(board, table, &after_open_shut_rules);
 
-    let after_settlement_rules = derive_rules(board, table);
+    let after_settlement_rules = match try_derive_rules(board, table) {
+        Ok(rules) => rules,
+        Err(_) => {
+            push_unique_result(results, infinite_loop_result(board));
+            return;
+        }
+    };
 
     let result = if level_is_win(table, &after_settlement_rules)
         || has_you_win_overlap(board, table, &after_settlement_rules)
@@ -169,6 +209,18 @@ fn settle_branch(board: &mut Board, table: &mut ObjectTable, results: &mut Vec<T
         }
     };
 
+    push_unique_result(results, result);
+}
+
+fn infinite_loop_result(board: &Board) -> TurnResult {
+    TurnResult {
+        board: board.clone(),
+        status: TurnStatus::InfiniteLoop,
+        win_phase: None,
+    }
+}
+
+fn push_unique_result(results: &mut Vec<TurnResult>, result: TurnResult) {
     if !results.contains(&result) {
         results.push(result);
     }
@@ -715,11 +767,16 @@ fn turn_object_around(board: &mut Board, x: usize, y: usize, object: BoardObject
     let Some(cell) = board.get_mut(x, y) else {
         return false;
     };
-    let Some(object) = cell.objects.iter_mut().find(|placed| **placed == object) else {
+    let Some(index) = cell
+        .objects
+        .iter()
+        .position(|placed| placed.same_instance(object))
+        .or_else(|| cell.objects.iter().position(|placed| *placed == object))
+    else {
         return false;
     };
 
-    object.direction = object.direction.opposite();
+    cell.objects[index].direction = cell.objects[index].direction.opposite();
     true
 }
 
@@ -1065,6 +1122,21 @@ mod tests {
     }
 
     #[test]
+    fn infinite_rule_loop_returns_infinite_loop_status() {
+        let mut table = default_object_table();
+        let board = crate::draw! {
+            &mut table;
+            | ttRock | tIs | tWord | .. |,
+            | tRock | tIs | tNot | tWord |,
+        };
+
+        let result = step(&board, &mut table, ControlInput::Wait);
+
+        assert_eq!(result.status, TurnStatus::InfiniteLoop);
+        assert_eq!(result.board, board);
+    }
+
+    #[test]
     fn adjacent_controlled_push_texts_move_only_once_toward_each_other() {
         let mut table = default_object_table();
         let board = crate::draw! {
@@ -1188,7 +1260,7 @@ mod tests {
     }
 
     #[test]
-    fn blocked_move_object_turns_around() {
+    fn blocked_move_object_turns_around_and_moves_immediately() {
         let mut table = default_object_table();
         let baba = table.id_of("Baba").unwrap();
         let wall = table.id_of("Wall").unwrap();
@@ -1204,7 +1276,7 @@ mod tests {
         assert_eq!(result.status, TurnStatus::Continue);
         let baba_object = result
             .board
-            .get(1, 3)
+            .get(0, 3)
             .unwrap()
             .objects
             .iter()
@@ -1212,6 +1284,7 @@ mod tests {
             .copied()
             .unwrap();
         assert_eq!(baba_object.direction, Direction::Left);
+        assert!(!result.board.get(1, 3).unwrap().contains(baba));
     }
 
     #[test]
@@ -1921,15 +1994,7 @@ mod tests {
         board.add(1, 2, table.id_of("text_Is").unwrap());
         board.add(2, 2, table.id_of("text_Float").unwrap());
         board.add_object(1, 4, BoardObject::new(baba));
-        board.add_object(
-            1,
-            4,
-            BoardObject {
-                id: belt,
-                direction: Direction::Right,
-                level_entry: None,
-            },
-        );
+        board.add_object(1, 4, BoardObject::with_direction(belt, Direction::Right));
 
         let result = step(&board, &mut table, ControlInput::Wait);
 

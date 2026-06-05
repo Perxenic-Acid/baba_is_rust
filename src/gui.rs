@@ -7,7 +7,7 @@ use std::{
 };
 
 use baba_is_rust::board::{Board, BoardObject, Direction};
-use baba_is_rust::grammar::derive_rules;
+use baba_is_rust::grammar::{inherent_rules_only, try_derive_rules};
 use baba_is_rust::level_manager::LevelManager;
 use baba_is_rust::object::{
     Complement, Noun, ObjectClass, ObjectId, ObjectTable, Predicate, Property, Rule, RuleCondition,
@@ -212,6 +212,14 @@ fn best_previous_occurrence(
     x: usize,
     y: usize,
 ) -> Option<usize> {
+    if let Some((index, _)) = previous
+        .iter()
+        .enumerate()
+        .find(|(_, candidate)| !candidate.used && candidate.object.same_instance(object))
+    {
+        return Some(index);
+    }
+
     previous
         .iter()
         .enumerate()
@@ -233,8 +241,28 @@ impl eframe::App for GuiApp {
         let painter = ui.painter();
         painter.rect_filled(full_rect, CornerRadius::ZERO, Color32::from_rgb(18, 18, 18));
 
-        let rules = derive_rules(&self.game.board, &mut self.game.table);
-        let rule_lines = rule_lines(&rules, &self.game.table);
+        let (rules, rule_lines) = if self.game.infinity_loop {
+            (
+                inherent_rules_only(&self.game.table),
+                vec![String::from("INFINITE LOOP")],
+            )
+        } else {
+            match try_derive_rules(&self.game.board, &mut self.game.table) {
+                Ok(rules) => {
+                    let lines = rule_lines(&rules, &self.game.table);
+                    (rules, lines)
+                }
+                Err(_) => {
+                    self.game.infinity_loop = true;
+                    self.game.won = false;
+                    self.game.message = String::from("Infinite Loop. Press z to undo.");
+                    (
+                        inherent_rules_only(&self.game.table),
+                        vec![String::from("INFINITE LOOP")],
+                    )
+                }
+            }
+        };
         let level_context = LevelRenderContext::new(
             &self.game.level_manager,
             &self.game.table,
@@ -711,11 +739,8 @@ fn animated_cell_rect(
         (from_x as f32 - x as f32) * current_rect.width(),
         (from_y as f32 - y as f32) * current_rect.height(),
     );
-    let origin_rect = current_rect.translate(offset);
-    let min = Pos2::new(
-        egui::lerp(origin_rect.min.x..=current_rect.min.x, progress),
-        egui::lerp(origin_rect.min.y..=current_rect.min.y, progress),
-    );
+    let origin_min = current_rect.min + offset;
+    let min = origin_min + (current_rect.min - origin_min) * progress;
 
     Rect::from_min_size(min, current_rect.size())
 }
@@ -1447,6 +1472,10 @@ fn sprite_base_for_object(object: BoardObject, table: &ObjectTable) -> String {
 }
 
 fn sprite_base_for_name(name: &str) -> String {
+    if name == "Lava" {
+        return String::from("water");
+    }
+
     let mut result = String::new();
 
     for (index, ch) in name.chars().enumerate() {
@@ -1553,6 +1582,7 @@ fn object_color(name: &str) -> Color32 {
         "Line" => Color32::from_rgb(74, 112, 185),
         "Rock" => Color32::from_rgb(158, 155, 145),
         "Water" => Color32::from_rgb(92, 176, 238),
+        "Lava" => Color32::from_rgb(230, 70, 52),
         "Skull" => Color32::from_rgb(235, 85, 95),
         "Door" => Color32::from_rgb(190, 130, 72),
         "Ice" => Color32::from_rgb(150, 220, 250),
@@ -1610,4 +1640,50 @@ fn property_color(property: Property) -> Color32 {
 
 fn level_fill_color() -> Color32 {
     Color32::from_rgb(20, 43, 78)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use baba_is_rust::object::ObjectId;
+
+    #[test]
+    fn animation_origins_follow_object_instances_before_nearest_fallback() {
+        let wall = ObjectId(7);
+        let first = BoardObject::new(wall);
+        let second = BoardObject::new(wall);
+        let mut from = Board::new(2, 1);
+        let mut to = Board::new(2, 1);
+
+        from.add_object(0, 0, first);
+        from.add_object(1, 0, second);
+        to.add_object(0, 0, second);
+        to.add_object(1, 0, first);
+
+        let origins = animation_origins(&from, &to);
+
+        assert_eq!(
+            origins.get(&ObjectOccurrenceKey {
+                x: 0,
+                y: 0,
+                index: 0
+            }),
+            Some(&(1, 0))
+        );
+        assert_eq!(
+            origins.get(&ObjectOccurrenceKey {
+                x: 1,
+                y: 0,
+                index: 0
+            }),
+            Some(&(0, 0))
+        );
+    }
+
+    #[test]
+    fn lava_uses_water_sprite_with_lava_tint() {
+        assert_eq!(sprite_base_for_name("Lava"), "water");
+        assert_ne!(object_color("Lava"), object_color("Water"));
+        assert_eq!(sprite_base_for_name("text_Lava"), "text_lava");
+    }
 }

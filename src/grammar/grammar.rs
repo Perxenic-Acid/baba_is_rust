@@ -6,6 +6,13 @@ use crate::object::{
     ObjectTable, Predicate, Property, Rule, RuleCondition, Rules, Word,
 };
 
+pub const RULE_DERIVATION_LIMIT: usize = 5_000;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleDerivationError {
+    InfiniteLoop { iterations: usize },
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct WordAt {
     word: Word,
@@ -38,22 +45,33 @@ struct ComplementPhrase {
 }
 
 pub fn derive_rules(board: &Board, table: &mut ObjectTable) -> Rules {
-    let mut rules = inherent_rules(table);
+    try_derive_rules(board, table).unwrap_or_else(|_| inherent_rules_only(table))
+}
 
-    loop {
-        let mut next = inherent_rules(table);
+pub fn try_derive_rules(
+    board: &Board,
+    table: &mut ObjectTable,
+) -> Result<Rules, RuleDerivationError> {
+    let mut rules = inherent_rules_only(table);
+
+    for _ in 0..RULE_DERIVATION_LIMIT {
+        let mut next = inherent_rules_only(table);
         let newly_found = scan_rules_once(board, table, &rules);
         next.merge_from(&newly_found);
 
         if next == rules {
-            break rules;
+            return Ok(rules);
         }
 
         rules = next;
     }
+
+    Err(RuleDerivationError::InfiniteLoop {
+        iterations: RULE_DERIVATION_LIMIT,
+    })
 }
 
-fn inherent_rules(table: &ObjectTable) -> Rules {
+pub fn inherent_rules_only(table: &ObjectTable) -> Rules {
     let mut rules = Rules::new();
 
     rules.add(
@@ -693,6 +711,23 @@ mod tests {
 
         assert!(rules.object_has_property(&table, flag, Property::Word));
         assert!(rules.object_has_property(&table, flag, Property::Win));
+    }
+
+    #[test]
+    fn word_property_cycle_reports_infinite_loop() {
+        let mut table = default_object_table();
+        let board = crate::draw! {
+            &mut table;
+            | ttRock | tIs | tWord | .. |,
+            | tRock | tIs | tNot | tWord |,
+        };
+
+        assert_eq!(
+            try_derive_rules(&board, &mut table),
+            Err(RuleDerivationError::InfiniteLoop {
+                iterations: RULE_DERIVATION_LIMIT,
+            })
+        );
     }
 
     #[test]
