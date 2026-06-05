@@ -1,6 +1,7 @@
 use crate::board::{Board, Direction};
 use crate::object::{ObjectId, ObjectTable, TEXT_PREFIX};
 use std::error::Error;
+use std::fmt;
 use std::fs;
 
 #[macro_export]
@@ -8,6 +9,40 @@ macro_rules! draw {
     ($table:expr; $($layout:tt)*) => {{
         $crate::draw::draw_from_str($table, stringify!($($layout)*))
     }};
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DrawError {
+    InvalidRow(String),
+    InvalidInteger { name: String, value: String, source: std::num::ParseIntError },
+    HeightTooSmall { height: usize, fixed_rows: usize },
+    RowTooWide { row_width: usize, board_width: usize },
+}
+
+impl fmt::Display for DrawError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidRow(row) => write!(f, "draw row must be wrapped in |...|: {row}"),
+            Self::InvalidInteger { name, value, source } => {
+                write!(f, "draw {name} must be a positive integer: {value}: {source}")
+            }
+            Self::HeightTooSmall { height, fixed_rows } => {
+                write!(f, "draw height {height} is smaller than fixed row count {fixed_rows}")
+            }
+            Self::RowTooWide { row_width, board_width } => {
+                write!(f, "draw row width {row_width} exceeds board width {board_width}")
+            }
+        }
+    }
+}
+
+impl Error for DrawError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::InvalidInteger { source, .. } => Some(source),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,10 +66,10 @@ struct ObjectSpec {
 
 pub fn draw_from_file(table: &mut ObjectTable, path: &str) -> Result<Board, Box<dyn Error>> {
     let contents = fs::read_to_string(path)?;
-    Ok(draw_from_str(table, &contents))
+    Ok(try_draw_from_str(table, &contents)?)
 }
 
-pub fn draw_from_str(table: &mut ObjectTable, source: &str) -> Board {
+pub fn try_draw_from_str(table: &mut ObjectTable, source: &str) -> Result<Board, DrawError> {
     let mut width = None;
     let mut height = None;
     let mut rows = Vec::new();
@@ -49,12 +84,12 @@ pub fn draw_from_str(table: &mut ObjectTable, source: &str) -> Board {
         let compact = compact(item);
 
         if let Some(value) = compact.strip_prefix("width:") {
-            width = Some(parse_usize(value, "width"));
+            width = Some(try_parse_usize(value, "width")?);
             continue;
         }
 
         if let Some(value) = compact.strip_prefix("height:") {
-            height = Some(parse_usize(value, "height"));
+            height = Some(try_parse_usize(value, "height")?);
             continue;
         }
 
@@ -63,11 +98,11 @@ pub fn draw_from_str(table: &mut ObjectTable, source: &str) -> Board {
             continue;
         }
 
-        rows.push(ParsedRow::Cells(parse_row(item)));
+        rows.push(ParsedRow::Cells(try_parse_row(item)?));
     }
 
     let width = width.unwrap_or_else(|| infer_width(&rows));
-    let expanded_rows = expand_rows(rows, width, height);
+    let expanded_rows = try_expand_rows(rows, width, height)?;
     let mut board = Board::new(width, expanded_rows.len());
 
     for (y, row) in expanded_rows.iter().enumerate() {
@@ -79,22 +114,25 @@ pub fn draw_from_str(table: &mut ObjectTable, source: &str) -> Board {
         }
     }
 
-    board
+    Ok(board)
 }
 
-fn parse_row(item: &str) -> Vec<CellSpec> {
+pub fn draw_from_str(table: &mut ObjectTable, source: &str) -> Board {
+    try_draw_from_str(table, source).expect("draw_from_str failed")
+}
+
+fn try_parse_row(item: &str) -> Result<Vec<CellSpec>, DrawError> {
     let trimmed = item.trim();
 
-    assert!(
-        trimmed.starts_with('|') && trimmed.ends_with('|'),
-        "draw! row must be wrapped in |...|: {item}"
-    );
+    if !(trimmed.starts_with('|') && trimmed.ends_with('|')) {
+        return Err(DrawError::InvalidRow(item.to_string()));
+    }
 
-    trimmed
+    Ok(trimmed
         .trim_matches('|')
         .split('|')
         .flat_map(parse_cell)
-        .collect()
+        .collect())
 }
 
 fn parse_cell(cell: &str) -> Vec<CellSpec> {
@@ -210,11 +248,11 @@ fn infer_width(rows: &[ParsedRow]) -> usize {
         .unwrap_or(1)
 }
 
-fn expand_rows(
+fn try_expand_rows(
     rows: Vec<ParsedRow>,
     width: usize,
     height: Option<usize>,
-) -> Vec<Vec<Vec<ObjectSpec>>> {
+) -> Result<Vec<Vec<Vec<ObjectSpec>>>, DrawError> {
     let fixed_rows = rows
         .iter()
         .filter(|row| matches!(row, ParsedRow::Cells(_)))
@@ -222,10 +260,12 @@ fn expand_rows(
     let fill_rows = rows.len() - fixed_rows;
     let target_height = height.unwrap_or(fixed_rows + fill_rows);
 
-    assert!(
-        target_height >= fixed_rows,
-        "draw! height {target_height} is smaller than fixed row count {fixed_rows}"
-    );
+    if target_height < fixed_rows {
+        return Err(DrawError::HeightTooSmall {
+            height: target_height,
+            fixed_rows,
+        });
+    }
 
     let fill_height = if fill_rows == 0 {
         Vec::new()
@@ -237,7 +277,7 @@ fn expand_rows(
 
     for row in rows {
         match row {
-            ParsedRow::Cells(cells) => expanded.push(expand_cells(cells, width)),
+            ParsedRow::Cells(cells) => expanded.push(try_expand_cells(cells, width)?),
             ParsedRow::Fill => {
                 for _ in 0..fill_height[fill_index] {
                     expanded.push(empty_row(width));
@@ -247,20 +287,22 @@ fn expand_rows(
         }
     }
 
-    expanded
+    Ok(expanded)
 }
 
-fn expand_cells(cells: Vec<CellSpec>, width: usize) -> Vec<Vec<ObjectSpec>> {
+fn try_expand_cells(cells: Vec<CellSpec>, width: usize) -> Result<Vec<Vec<ObjectSpec>>, DrawError> {
     let fixed = fixed_width(&cells);
     let fills = cells
         .iter()
         .filter(|cell| matches!(cell, CellSpec::Fill(_)))
         .count();
 
-    assert!(
-        fixed <= width,
-        "draw! row width {fixed} exceeds board width {width}"
-    );
+    if fixed > width {
+        return Err(DrawError::RowTooWide {
+            row_width: fixed,
+            board_width: width,
+        });
+    }
 
     let fill_widths = if fills == 0 {
         Vec::new()
@@ -287,7 +329,7 @@ fn expand_cells(cells: Vec<CellSpec>, width: usize) -> Vec<Vec<ObjectSpec>> {
         row.push(Vec::new());
     }
 
-    row
+    Ok(row)
 }
 
 fn fixed_width(cells: &[CellSpec]) -> usize {
@@ -314,10 +356,16 @@ fn compact(value: &str) -> String {
     value.chars().filter(|ch| !ch.is_whitespace()).collect()
 }
 
+fn try_parse_usize(value: &str, name: &str) -> Result<usize, DrawError> {
+    value.parse().map_err(|err| DrawError::InvalidInteger {
+        name: name.to_string(),
+        value: value.to_string(),
+        source: err,
+    })
+}
+
 fn parse_usize(value: &str, name: &str) -> usize {
-    value
-        .parse()
-        .unwrap_or_else(|_| panic!("draw! {name} must be a positive integer: {value}"))
+    try_parse_usize(value, name).expect("draw! parse_usize failed")
 }
 
 #[cfg(test)]

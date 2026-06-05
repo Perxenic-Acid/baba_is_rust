@@ -346,14 +346,11 @@ impl GameState {
             UiCommand::NextLevel => {
                 self.record_history();
                 if self.level_manager.next_level() {
-                    if let Some(board) =
-                        self.fresh_board_for_level(self.level_manager.current_index())
-                    {
-                        self.initial_board = board;
-                        self.board = self.initial_board.clone();
-                        self.turn = 0;
-                        self.won = false;
-                        self.infinity_loop = false;
+                    if !self.reload_current_level() {
+                        self.level_manager.prev_level();
+                        self.history.pop();
+                        self.message = String::from("Failed to load next level.");
+                    } else {
                         self.message = format!(
                             "Loaded level: {}",
                             self.level_manager.current_name().unwrap_or("unknown")
@@ -368,14 +365,11 @@ impl GameState {
             UiCommand::PrevLevel => {
                 self.record_history();
                 if self.level_manager.prev_level() {
-                    if let Some(board) =
-                        self.fresh_board_for_level(self.level_manager.current_index())
-                    {
-                        self.initial_board = board;
-                        self.board = self.initial_board.clone();
-                        self.turn = 0;
-                        self.won = false;
-                        self.infinity_loop = false;
+                    if !self.reload_current_level() {
+                        self.level_manager.next_level();
+                        self.history.pop();
+                        self.message = String::from("Failed to load previous level.");
+                    } else {
                         self.message = format!(
                             "Loaded level: {}",
                             self.level_manager.current_name().unwrap_or("unknown")
